@@ -53,6 +53,16 @@ export function isValidUrlOrAsset(value: string): boolean {
   return /^https?:\/\/.+/.test(trimmed) || /^\/[a-zA-Z0-9_\-./]+$/.test(trimmed);
 }
 
+export function resolveAssetUrl(url: string): string {
+  if (!url) return '';
+  if (url.startsWith('/assets/')) {
+    const base = import.meta.env.BASE_URL || './';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    return `${normalizedBase}${url.slice(1)}`;
+  }
+  return url;
+}
+
 export function slugify(value: string): string {
   return value
     .toLowerCase()

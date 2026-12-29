@@ -13,6 +13,7 @@ import { useBookmarks } from '../context/BookmarkContext';
 import { useAuth } from '../context/AuthContext';
 import { fetchEvents } from '../lib/repository';
 import { HISTORICAL_EVENTS } from '../lib/defaults';
+import { resolveAssetUrl } from '../lib/validation';
 import {
   HERO_IMAGE_PATH,
   SAHABA_LOGO_PATH,
@@ -147,7 +148,7 @@ export function Navbar({
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-7 sm:h-8 inline-flex items-center justify-center hover:opacity-75 transition-opacity"
           >
             <img
-              src={isSahaba ? SAHABA_LOGO_PATH : SAHABACLUB_LOGO_PATH}
+              src={resolveAssetUrl(isSahaba ? SAHABA_LOGO_PATH : SAHABACLUB_LOGO_PATH)}
               alt={isSahaba ? 'Sahaba' : 'Sahabaclub'}
               referrerPolicy="no-referrer"
               className={
@@ -240,7 +241,7 @@ export function Navbar({
               className="absolute left-1/2 -translate-x-1/2 inline-flex items-center"
             >
               <img
-                src={SAHABACLUB_LOGO_PATH}
+                src={resolveAssetUrl(SAHABACLUB_LOGO_PATH)}
                 alt="Sahabaclub"
                 referrerPolicy="no-referrer"
                 className="h-[17px] w-auto select-none"
@@ -259,7 +260,7 @@ export function Navbar({
               className="group relative block w-full h-[128px] sm:h-[142px] rounded-xl overflow-hidden bg-[#080909] shrink-0 will-change-[transform,opacity]"
             >
               <img
-                src={featuredEvent.coverImage || HERO_IMAGE_PATH}
+                src={resolveAssetUrl(featuredEvent.coverImage || HERO_IMAGE_PATH)}
                 alt={`${featuredEvent.title} ${featuredEvent.edition}`}
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover object-[50%_38%] grayscale transition-transform duration-700 group-hover:scale-[1.04]"

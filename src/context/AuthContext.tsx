@@ -11,7 +11,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { auth, db, googleProvider, testConnection } from '../lib/firebase';
 import { ADMIN_BOOTSTRAP_EMAIL } from '../types';
 

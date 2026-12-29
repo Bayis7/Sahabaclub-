@@ -6,6 +6,7 @@ import { SeoHead } from '../components/SeoHead';
 import { EventsBottomNav } from '../components/EventsBottomNav';
 import { fetchEvents } from '../lib/repository';
 import { HISTORICAL_EVENTS } from '../lib/defaults';
+import { resolveAssetUrl } from '../lib/validation';
 import { HERO_IMAGE_PATH, type EventStatus, type SahabaEvent } from '../types';
 
 function extractCity(location: string): string {
@@ -336,7 +337,7 @@ export function EventsPage() {
                     {/* Visual Media Poster Area */}
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D0E0D]">
                       <img
-                        src={event.coverImage || HERO_IMAGE_PATH}
+                        src={resolveAssetUrl(event.coverImage || HERO_IMAGE_PATH)}
                         alt={`${event.title} ${event.edition}`}
                         referrerPolicy="no-referrer"
                         loading="lazy"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Camera } from 'lucide-react';
+import { resolveAssetUrl } from '../lib/validation';
 
 interface EditorialMediaProps {
   src?: string;
@@ -30,7 +31,7 @@ export function EditorialMedia({
     return (
       <div className={`relative overflow-hidden bg-[#171817] ${aspectClass} ${className}`}>
         <img
-          src={src}
+          src={resolveAssetUrl(src)}
           alt={alt}
           referrerPolicy="no-referrer"
           loading={priority ? 'eager' : 'lazy'}

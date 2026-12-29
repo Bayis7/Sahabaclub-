@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { SeoHead } from '../components/SeoHead';
 import { subscribeNewsletter } from '../lib/repository';
-import { isValidEmail } from '../lib/validation';
+import { isValidEmail, resolveAssetUrl } from '../lib/validation';
 import { SAHABA_LOGO_PATH } from '../types';
 
 export function ShopPage() {
@@ -54,7 +54,7 @@ export function ShopPage() {
           {/* Uploaded Sahaba athleisure emblem logo */}
           <div className="animate-hero-reveal flex flex-col items-center">
             <img
-              src={SAHABA_LOGO_PATH}
+              src={resolveAssetUrl(SAHABA_LOGO_PATH)}
               alt="Sahaba"
               referrerPolicy="no-referrer"
               className="w-44 sm:w-56 h-auto brightness-0 invert opacity-95 select-none"
@@ -132,7 +132,7 @@ export function ShopPage() {
         <div className="mx-auto max-w-[1440px] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#8F8F89]">
           <div className="flex items-center gap-3">
             <img
-              src={SAHABA_LOGO_PATH}
+              src={resolveAssetUrl(SAHABA_LOGO_PATH)}
               alt="Sahaba"
               referrerPolicy="no-referrer"
               className="h-3.5 w-auto brightness-0 invert opacity-80 select-none"

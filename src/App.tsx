@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { BookmarkProvider } from './context/BookmarkContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -62,12 +62,12 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BookmarkProvider>
-          <BrowserRouter>
+          <HashRouter>
             <ScrollToTop />
             <div className="film-grain min-h-screen bg-[#080909] text-[#F2F0EB]">
               <RouteShell />
             </div>
-          </BrowserRouter>
+          </HashRouter>
         </BookmarkProvider>
       </AuthProvider>
     </ErrorBoundary>

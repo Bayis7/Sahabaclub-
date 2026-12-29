@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { SeoHead } from '../components/SeoHead';
 import { fetchEvents } from '../lib/repository';
+import { resolveAssetUrl } from '../lib/validation';
 import {
   EVENTS_HERO_IMAGE_PATH,
   HERO_IMAGE_PATH,
@@ -298,7 +299,7 @@ export function HomePage() {
           >
             {slide.imageUrl ? (
               <img
-                src={slide.imageUrl}
+                src={resolveAssetUrl(slide.imageUrl)}
                 alt={slide.alt}
                 referrerPolicy="no-referrer"
                 draggable={false}

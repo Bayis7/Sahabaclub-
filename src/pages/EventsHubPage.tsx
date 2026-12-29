@@ -4,6 +4,7 @@ import { Navbar } from '../components/Navbar';
 import { SeoHead } from '../components/SeoHead';
 import { EventsBottomNav } from '../components/EventsBottomNav';
 import { useAuth } from '../context/AuthContext';
+import { resolveAssetUrl } from '../lib/validation';
 import { EVENTS_HUB_BG_IMAGE_PATH } from '../types';
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -96,7 +97,7 @@ export function EventsHubPage() {
         }}
       >
         <img
-          src={EVENTS_HUB_BG_IMAGE_PATH}
+          src={resolveAssetUrl(EVENTS_HUB_BG_IMAGE_PATH)}
           alt=""
           referrerPolicy="no-referrer"
           draggable={false}

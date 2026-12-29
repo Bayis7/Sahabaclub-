@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { SITE_CONFIG } from '../lib/siteConfig';
 import { subscribeNewsletter } from '../lib/repository';
-import { isValidEmail } from '../lib/validation';
+import { isValidEmail, resolveAssetUrl } from '../lib/validation';
 import { SAHABACLUB_LOGO_PATH } from '../types';
 
 export function Footer() {
@@ -38,7 +38,7 @@ export function Footer() {
           <div className="lg:col-span-5 space-y-5">
             <Link to="/" className="inline-block" aria-label="Sahabaclub Home">
               <img
-                src={SAHABACLUB_LOGO_PATH}
+                src={resolveAssetUrl(SAHABACLUB_LOGO_PATH)}
                 alt="Sahabaclub"
                 referrerPolicy="no-referrer"
                 className="h-6 sm:h-7 w-auto brightness-0 invert"

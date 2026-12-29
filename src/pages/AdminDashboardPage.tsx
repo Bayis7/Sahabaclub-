@@ -40,7 +40,7 @@ import {
   updateStoryPublished,
   uploadImageToStorage,
 } from '../lib/repository';
-import { formatTimestamp, slugify } from '../lib/validation';
+import { formatTimestamp, resolveAssetUrl, slugify } from '../lib/validation';
 import {
   EVENT_STATUSES,
   GALLERY_CATEGORIES,
@@ -980,7 +980,7 @@ export function AdminDashboardPage() {
                   <div key={item.id} className="border border-[#F2F0EB]/12 bg-[#171817] p-4 space-y-3">
                     <div className="aspect-[4/3] bg-[#080909] overflow-hidden">
                       <img
-                        src={item.imageUrl}
+                        src={resolveAssetUrl(item.imageUrl)}
                         alt={item.title}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover grayscale"

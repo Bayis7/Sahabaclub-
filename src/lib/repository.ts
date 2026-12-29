@@ -11,7 +11,7 @@ import {
   updateDoc,
   where,
   type Timestamp,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, handleFirestoreError, OperationType, storage } from './firebase';
 import { DEFAULT_GALLERY_ITEMS, DEFAULT_STORIES, HISTORICAL_EVENTS } from './defaults';

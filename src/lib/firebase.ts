@@ -1,18 +1,14 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getFirestore, doc, getDoc } from 'firebase/firestore/lite';
 import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 
-// Pass firestoreDatabaseId explicitly to target the provisioned Enterprise database.
-// Force long polling to prevent WebChannel streaming hangs/timeouts on mobile & iframe networks.
-export const db = initializeFirestore(
-  app,
-  { experimentalForceLongPolling: true },
-  firebaseConfig.firestoreDatabaseId,
-);
+// Use Firestore Lite (HTTPS REST) and explicit firestoreDatabaseId to avoid WebChannel
+// Listen/channel disconnects and timeouts on mobile networks and embedded iframes.
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
@@ -75,7 +71,7 @@ export async function testConnection(): Promise<void> {
   if (connectionTested) return;
   connectionTested = true;
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDoc(doc(db, 'test', 'connection'));
   } catch (error) {
     const isBrowserOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (
