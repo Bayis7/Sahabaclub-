@@ -1,0 +1,341 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Helpers ----------
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'bayisbasheer@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return isBoundedString(val, 5, 160) && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidSlug(val) {
+      return isBoundedString(val, 2, 120) && val.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    function isValidUrlOrAsset(val) {
+      return val is string && val.size() <= 500 && (
+        val.size() == 0 ||
+        val.matches('^https?://.+') ||
+        val.matches('^/[a-zA-Z0-9_\\-./]+$')
+      );
+    }
+
+    // ---------- Entity Validators ----------
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'edition', 'date', 'time', 'location',
+          'meetingPoint', 'plusCode', 'description', 'coverImage',
+          'galleryImages', 'registrationUrl', 'guidelines', 'status',
+          'featured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'edition', 'date', 'time', 'location',
+          'meetingPoint', 'plusCode', 'description', 'coverImage',
+          'galleryImages', 'registrationUrl', 'guidelines', 'status',
+          'featured', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.title, 2, 120)
+        && isValidSlug(data.slug)
+        && isBoundedString(data.edition, 1, 20)
+        && isBoundedString(data.date, 0, 40)
+        && isBoundedString(data.time, 0, 40)
+        && isBoundedString(data.location, 2, 140)
+        && isBoundedString(data.meetingPoint, 2, 160)
+        && isBoundedString(data.plusCode, 0, 40)
+        && isBoundedString(data.description, 10, 4000)
+        && isValidUrlOrAsset(data.coverImage)
+        && data.galleryImages is list
+        && data.galleryImages.size() <= 12
+        && (data.galleryImages.size() == 0 || isValidUrlOrAsset(data.galleryImages[0]))
+        && isValidUrlOrAsset(data.registrationUrl)
+        && isBoundedString(data.guidelines, 0, 2000)
+        && data.status in ['Upcoming', 'Registration Open', 'Fully Booked', 'Completed', 'Cancelled']
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'eventId', 'eventTitle', 'fullName', 'phone', 'email',
+          'city', 'emergencyContact', 'agreedToGuidelines', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'eventTitle', 'fullName', 'phone', 'email',
+          'city', 'emergencyContact', 'agreedToGuidelines', 'status', 'createdAt'
+        ])
+        && isValidId(data.eventId)
+        && isBoundedString(data.eventTitle, 1, 120)
+        && isBoundedString(data.fullName, 2, 120)
+        && isBoundedString(data.phone, 6, 30)
+        && isValidEmail(data.email)
+        && isBoundedString(data.city, 2, 100)
+        && isBoundedString(data.emergencyContact, 4, 120)
+        && data.agreedToGuidelines is bool
+        && data.status in ['Confirmed', 'Cancelled', 'Attended']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMemberApplication(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'city', 'ageRange',
+          'runningExperience', 'interests', 'applicationReason',
+          'consent', 'applicationStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'city', 'ageRange',
+          'runningExperience', 'interests', 'applicationReason',
+          'consent', 'applicationStatus', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.fullName, 2, 120)
+        && isValidEmail(data.email)
+        && isBoundedString(data.phone, 6, 30)
+        && isBoundedString(data.city, 2, 100)
+        && data.ageRange in ['18-24', '25-34', '35-44', '45+']
+        && data.runningExperience in ['Beginner', 'Intermediate', 'Advanced', 'Returning']
+        && data.interests is list
+        && data.interests.size() >= 1
+        && data.interests.size() <= 8
+        && isBoundedString(data.interests[0], 1, 60)
+        && isBoundedString(data.applicationReason, 10, 2000)
+        && data.consent is bool
+        && data.applicationStatus in ['Pending', 'Approved', 'Rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title', 'imageUrl', 'caption', 'category', 'eventId', 'aspect', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'imageUrl', 'caption', 'category', 'eventId', 'aspect', 'createdAt'
+        ])
+        && isBoundedString(data.title, 1, 120)
+        && isBoundedString(data.imageUrl, 1, 500)
+        && isValidUrlOrAsset(data.imageUrl)
+        && isBoundedString(data.caption, 0, 400)
+        && data.category in ['Fajr Run editions', 'Community gatherings', 'Running moments', 'Behind the scenes']
+        && isBoundedString(data.eventId, 0, 128)
+        && data.aspect in ['portrait', 'landscape', 'square', 'wide']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'coverImage', 'excerpt',
+          'content', 'authorName', 'published', 'publishedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'category', 'coverImage', 'excerpt',
+          'content', 'authorName', 'published', 'publishedAt'
+        ])
+        && isBoundedString(data.title, 2, 160)
+        && isBoundedString(data.slug, 2, 140)
+        && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+        && data.category in ['Movement', 'Brotherhood', 'Purpose', 'Member Story', 'Dispatch']
+        && isValidUrlOrAsset(data.coverImage)
+        && isBoundedString(data.excerpt, 0, 300)
+        && isBoundedString(data.content, 10, 12000)
+        && isBoundedString(data.authorName, 0, 100)
+        && data.published is bool
+        && data.publishedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'subject', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'subject', 'message', 'status', 'createdAt'
+        ])
+        && isBoundedString(data.name, 2, 120)
+        && isValidEmail(data.email)
+        && data.subject in ['General Enquiry', 'Community Collaboration', 'Event Partnership', 'Press & Media', 'Other']
+        && isBoundedString(data.message, 10, 3000)
+        && data.status in ['New', 'Read', 'Replied', 'Archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && isValidEmail(data.email)
+        && data.createdAt is timestamp;
+    }
+
+    // ---------- Public Content Collections ----------
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if resource.data.status in ['Upcoming', 'Registration Open', 'Fully Booked', 'Completed', 'Cancelled'];
+      allow create: if isAdmin()
+        && isValidId(eventId)
+        && isValidEvent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEvent(incoming())
+        && isAdmin()
+        && isValidId(eventId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'edition', 'date', 'time', 'location',
+          'meetingPoint', 'plusCode', 'description', 'coverImage',
+          'galleryImages', 'registrationUrl', 'guidelines', 'status',
+          'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+
+      // Private PII subcollection: Registrations
+      match /registrations/{registrationId} {
+        allow get: if isAdmin() && isValidId(eventId) && isValidId(registrationId);
+        allow list: if isAdmin() && resource.data.eventId == eventId;
+        allow create: if isValidId(eventId)
+          && isValidId(registrationId)
+          && isValidRegistration(incoming())
+          && incoming().eventId == eventId
+          && incoming().agreedToGuidelines == true
+          && incoming().status == 'Confirmed'
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/events/$(eventId))
+          && get(/databases/$(database)/documents/events/$(eventId)).data.status == 'Registration Open';
+        allow update: if isValidRegistration(incoming())
+          && isAdmin()
+          && isValidId(eventId)
+          && isValidId(registrationId)
+          && incoming().eventId == existing().eventId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if isAdmin() && isValidId(eventId) && isValidId(registrationId);
+      }
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.category in ['Fajr Run editions', 'Community gatherings', 'Running moments', 'Behind the scenes'];
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidGalleryItem(incoming())
+        && isAdmin()
+        && isValidId(itemId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'imageUrl', 'caption', 'category', 'eventId', 'aspect'
+        ]);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /stories/{storyId} {
+      allow get: if isValidId(storyId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(storyId)
+        && isValidStory(incoming())
+        && incoming().publishedAt == request.time;
+      allow update: if isValidStory(incoming())
+        && isAdmin()
+        && isValidId(storyId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'coverImage', 'excerpt',
+          'content', 'authorName', 'published', 'publishedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(storyId);
+    }
+
+    // ---------- Private PII Collections ----------
+
+    match /members/{memberId} {
+      allow get: if isAdmin() && isValidId(memberId);
+      allow list: if isAdmin() && resource.data.applicationStatus in ['Pending', 'Approved', 'Rejected'];
+      allow create: if isValidId(memberId)
+        && isValidMemberApplication(incoming())
+        && incoming().consent == true
+        && incoming().applicationStatus == 'Pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidMemberApplication(incoming())
+        && isAdmin()
+        && isValidId(memberId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['applicationStatus', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    match /contact_messages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin() && resource.data.status in ['New', 'Read', 'Replied', 'Archived'];
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time;
+      allow update: if isValidContactMessage(incoming())
+        && isAdmin()
+        && isValidId(messageId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /newsletter_subscribers/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletterSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Connection check document (startup testConnection)
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

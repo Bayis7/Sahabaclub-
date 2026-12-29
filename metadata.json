@@ -1,0 +1,6 @@
+{
+  "name": "Sahabaclub",
+  "description": "Discover Sahabaclub, a community built around running, fitness, brotherhood and purpose. Join community runs, connect with companions and be part of something meaningful.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

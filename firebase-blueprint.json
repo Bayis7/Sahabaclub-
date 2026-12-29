@@ -1,0 +1,477 @@
+{
+  "entities": {
+    "Event": {
+      "title": "Event",
+      "description": "A Sahabaclub running or community gathering event.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Event title."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL-friendly slug."
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Edition number label (e.g., 002)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Event date string or empty if unscheduled."
+        },
+        "time": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Event start time."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Primary venue and city."
+        },
+        "meetingPoint": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Exact gathering landmark."
+        },
+        "plusCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Google Maps Plus Code."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000,
+          "description": "Full editorial description of the event."
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Cover photograph URL or local asset path."
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Up to 12 event photograph URLs."
+        },
+        "registrationUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional external registration URL."
+        },
+        "guidelines": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "description": "Optional event participation guidelines."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Upcoming", "Registration Open", "Fully Booked", "Completed", "Cancelled"],
+          "description": "Lifecycle status of the event."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the event is highlighted as featured."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "edition",
+        "date",
+        "time",
+        "location",
+        "meetingPoint",
+        "plusCode",
+        "description",
+        "coverImage",
+        "galleryImages",
+        "registrationUrl",
+        "guidelines",
+        "status",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Individual participant registration for an event (contains PII).",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "emergencyContact": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "agreedToGuidelines": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Cancelled", "Attended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventId",
+        "eventTitle",
+        "fullName",
+        "phone",
+        "email",
+        "city",
+        "emergencyContact",
+        "agreedToGuidelines",
+        "status",
+        "createdAt"
+      ]
+    },
+    "MemberApplication": {
+      "title": "MemberApplication",
+      "description": "Sahabaclub membership application (contains PII).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "ageRange": {
+          "type": "string",
+          "enum": ["18-24", "25-34", "35-44", "45+"]
+        },
+        "runningExperience": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced", "Returning"]
+        },
+        "interests": {
+          "type": "array",
+          "description": "Selected fitness and community interests (max 8)."
+        },
+        "applicationReason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "applicationStatus": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "city",
+        "ageRange",
+        "runningExperience",
+        "interests",
+        "applicationReason",
+        "consent",
+        "applicationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Editorial photograph entry in the Sahabaclub archive.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Fajr Run editions", "Community gatherings", "Running moments", "Behind the scenes"]
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["portrait", "landscape", "square", "wide"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "imageUrl", "caption", "category", "eventId", "aspect", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Editorial story or member perspective.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Movement", "Brotherhood", "Purpose", "Member Story", "Dispatch"]
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 12000
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "coverImage",
+        "excerpt",
+        "content",
+        "authorName",
+        "published",
+        "publishedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "General enquiry, collaboration, or partnership message (contains PII).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["General Enquiry", "Community Collaboration", "Event Partnership", "Press & Media", "Other"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Read", "Replied", "Archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email newsletter subscription record (contains PII).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Publicly readable community run events managed by admins."
+    },
+    "/events/{eventId}/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Private participant registrations linked to a parent event."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberApplication" },
+      "description": "Private membership applications submitted publicly and reviewed by admins."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Publicly readable photographic archive managed by admins."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Public editorial stories (only published=true readable publicly)."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private contact enquiries submitted publicly and reviewed by admins."
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Private newsletter email list."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin allowlist documents."
+    }
+  }
+}
